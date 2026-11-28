@@ -1,0 +1,1300 @@
+<!DOCTYPE html>
+<html lang="th" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNA SONG AI — แอพเสริมช่วยเขียนเนื้อเพลงและสร้างพร้อมสำหรับ SUNO AI</title>
+    
+    <!-- Premium Typography: Plus Jakarta Sans, Space Grotesk & Anuphan -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Phosphor Icons (Light & Thin weights) -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <!-- Tailwind Config for Custom Fonts, Colors & Physics -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '"Anuphan"', 'sans-serif'],
+                        display: ['"Space Grotesk"', '"Anuphan"', 'sans-serif'],
+                        mono: ['"Space Grotesk"', 'monospace']
+                    },
+                    colors: {
+                        oled: '#050505',
+                        emeraldGlow: '#10B981',
+                        violetGlow: '#8B5CF6',
+                    },
+                    transitionTimingFunction: {
+                        'awwwards': 'cubic-bezier(0.32, 0.72, 0, 1)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base OLED Deep Black & Custom Scrollbar */
+        body {
+            background-color: #050505;
+            color: #F4F4F5;
+            font-family: 'Plus Jakarta Sans', 'Anuphan', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Editorial Typography Scaling */
+        .font-display-thai {
+            font-family: 'Space Grotesk', 'Anuphan', sans-serif;
+            letter-spacing: -0.025em;
+        }
+
+        /* Subtle Ambient Radial Mesh Gradients (Performant GPU Composite) */
+        .ambient-orb-emerald {
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.14) 0%, rgba(16, 185, 129, 0) 70%);
+            transform: translate3d(0, 0, 0);
+        }
+        .ambient-orb-violet {
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.15) 0%, rgba(139, 92, 246, 0) 70%);
+            transform: translate3d(0, 0, 0);
+        }
+
+        /* Fine Architectural Grid Line Background */
+        .bg-grid-pattern {
+            background-size: 64px 64px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        }
+
+        /* Scroll Reveal Animation (Transform & Opacity Only) */
+        .reveal-up {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.85s cubic-bezier(0.32, 0.72, 0, 1), transform 0.85s cubic-bezier(0.32, 0.72, 0, 1);
+            will-change: transform, opacity;
+        }
+        .reveal-up.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Nested Button-in-Button Diagonal Arrow Micro-Physics */
+        .cta-capsule:hover .cta-arrow-circle {
+            transform: scale(1.06);
+            background-color: #10B981;
+            color: #050505;
+        }
+        .cta-capsule:hover .cta-arrow-icon {
+            transform: translate(2px, -2px);
+        }
+        .cta-capsule:active {
+            transform: scale(0.97);
+        }
+
+        /* Full-Screen Menu Overlay Staggered Mask Reveal */
+        .menu-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+        }
+        .menu-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .menu-link-item {
+            transform: translateY(100%);
+            opacity: 0;
+            transition: transform 0.65s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.5s ease;
+        }
+        .menu-overlay.active .menu-link-item {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Hamburger to X Smooth Morph */
+        .hamburger-line {
+            transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s ease;
+            transform-origin: center;
+        }
+        .menu-open .line-top {
+            transform: translateY(4px) rotate(45deg);
+        }
+        .menu-open .line-bottom {
+            transform: translateY(-4px) rotate(-45deg);
+        }
+
+        /* Audio Equalizer Bars (GPU ScaleY only) */
+        @keyframes pulseBar {
+            0%, 100% { transform: scaleY(0.25); }
+            50% { transform: scaleY(1); }
+        }
+        .eq-bar {
+            transform-origin: bottom;
+            animation: pulseBar 1.2s cubic-bezier(0.32, 0.72, 0, 1) infinite;
+            will-change: transform;
+        }
+
+        /* Language switch */
+        .lang-btn { color: #a1a1aa; }
+        .lang-btn:hover { color: #fff; }
+        .lang-btn[aria-pressed="true"] { background: #34d399; color: #09090b; }
+
+        /* Custom Toast Notification */
+        .toast-banner {
+            transform: translateY(120%);
+            opacity: 0;
+            transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.4s ease;
+        }
+        .toast-banner.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="relative selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Ambient Radial Mesh Lighting (Fixed Background Layer) -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="ambient-orb-emerald absolute -top-[18%] -left-[10%] w-[680px] h-[680px] rounded-full"></div>
+        <div class="ambient-orb-violet absolute top-[28%] -right-[12%] w-[760px] h-[760px] rounded-full"></div>
+        <div class="ambient-orb-emerald absolute -bottom-[20%] left-[25%] w-[640px] h-[640px] rounded-full opacity-70"></div>
+        <div class="bg-grid-pattern absolute inset-0 opacity-60"></div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. FLUID ISLAND NAVBAR (Floating Centered Pill)                       -->
+    <!-- ===================================================================== -->
+    <header class="fixed top-6 left-0 right-0 z-50 px-4 flex justify-center pointer-events-none">
+        <nav aria-label="Primary Navigation" class="pointer-events-auto flex items-center justify-between gap-3 sm:gap-6 px-3 sm:px-4 py-2 rounded-full bg-[#0C0C0E]/75 backdrop-blur-2xl border border-white/10 shadow-[0_20px_50px_rgba(0,0,0,0.8),inset_0_1px_1px_rgba(255,255,255,0.12)] max-w-4xl w-full sm:w-auto">
+            
+            <!-- Brand Identity -->
+            <a href="#" class="flex items-center gap-2.5 pl-2 group">
+                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-500/20 to-violet-500/20 border border-white/15 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] group-hover:border-emerald-400/50 transition-colors duration-500">
+                    <i class="ph-thin ph-dna text-emerald-400 text-lg"></i>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-display font-bold tracking-tight text-sm sm:text-base text-white">
+                        DNA SONG <span class="text-emerald-400 font-medium">AI</span>
+                    </span>
+                    <span class="hidden 2xl:inline-block px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/30 text-[10px] font-mono text-violet-300 tracking-wider">
+                        SUNO COMPANION
+                    </span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation Links -->
+            <div class="hidden xl:flex items-center gap-6 text-xs font-medium text-zinc-400">
+                <a href="#synthesizer" class="hover:text-white transition-colors duration-300" data-i18n="k1">SUNO Studio จำลอง</a>
+                <a href="#architecture" class="hover:text-white transition-colors duration-300" data-i18n="k2">ฟีเจอร์ช่วยเขียนเพลง</a>
+                <a href="#workflow" class="hover:text-white transition-colors duration-300" data-i18n="k3">วิธีใช้คู่กับ SUNO</a>
+                <a href="#trial" class="hover:text-white transition-colors duration-300" data-i18n="navTrial">ขอรหัสทดลองใช้</a>
+                <a href="#download" class="hover:text-white transition-colors duration-300" data-i18n="k4">ดาวน์โหลดแอพ</a>
+            </div>
+
+            <!-- Right Actions: Compact Nested CTA + Fluid Hamburger -->
+            <div class="flex items-center gap-2">
+                <!-- Language Switch (TH / ENG) -->
+                <div id="langSwitch" role="group" aria-label="Language / ภาษา" class="flex items-center p-0.5 rounded-full bg-white/[0.05] border border-white/10 text-[11px] font-semibold">
+                    <button type="button" data-lang="th" aria-pressed="true" class="lang-btn px-3 py-1.5 rounded-full transition-colors duration-300">ไทย</button>
+                    <button type="button" data-lang="en" aria-pressed="false" class="lang-btn px-3 py-1.5 rounded-full transition-colors duration-300 font-mono">ENG</button>
+                </div>
+
+                <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer" 
+                   class="cta-capsule hidden sm:inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full bg-white text-zinc-950 font-medium text-xs transition-all duration-500 ease-awwwards shadow-[0_0_25px_rgba(255,255,255,0.15)]">
+                    <span data-i18n="k5">เปิดใช้งานแอพ</span>
+                    <span class="cta-arrow-circle w-6 h-6 rounded-full bg-zinc-900 text-white flex items-center justify-center transition-all duration-500 ease-awwwards">
+                        <i class="ph-light ph-arrow-up-right cta-arrow-icon text-xs transition-transform duration-500 ease-awwwards"></i>
+                    </span>
+                </a>
+
+                <!-- Morphing Hamburger Toggle -->
+                <button id="menuToggleBtn" aria-label="Toggle Menu" aria-expanded="false"
+                        class="w-9 h-9 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 flex flex-col items-center justify-center gap-1.5 transition-colors duration-300">
+                    <span class="hamburger-line line-top w-4 h-[1.2px] bg-white block"></span>
+                    <span class="hamburger-line line-bottom w-4 h-[1.2px] bg-white block"></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Full-Screen Glass Overlay Menu with Staggered Mask Reveal -->
+    <div id="fullScreenMenu" class="menu-overlay fixed inset-0 z-40 bg-[#050505]/95 backdrop-blur-3xl flex flex-col justify-between px-6 sm:px-16 pt-32 pb-12">
+        <div class="max-w-5xl mx-auto w-full my-auto">
+            <p class="text-xs uppercase tracking-[0.25em] text-emerald-400/80 mb-8 font-mono">SUNO AI COMPANION // LYRIC & PROMPT ENGINE</p>
+            <ul class="space-y-4 sm:space-y-6">
+                <li class="overflow-hidden">
+                    <a href="#synthesizer" class="menu-link-item block font-display-thai text-3xl sm:text-5xl font-semibold text-zinc-200 hover:text-emerald-400 transition-colors" style="transition-delay: 80ms;" data-i18n="k6">
+                        01. ห้องจำลองสร้างเนื้อร้อง & พร้อม SUNO
+                    </a>
+                </li>
+                <li class="overflow-hidden">
+                    <a href="#architecture" class="menu-link-item block font-display-thai text-3xl sm:text-5xl font-semibold text-zinc-200 hover:text-emerald-400 transition-colors" style="transition-delay: 140ms;" data-i18n="k7">
+                        02. ทำไมต้องใช้คู่กับโปรแกรม SUNO
+                    </a>
+                </li>
+                <li class="overflow-hidden">
+                    <a href="#workflow" class="menu-link-item block font-display-thai text-3xl sm:text-5xl font-semibold text-zinc-200 hover:text-emerald-400 transition-colors" style="transition-delay: 200ms;" data-i18n="k8">
+                        03. ขั้นตอนส่งออกเนื้อเพลงสู่ SUNO
+                    </a>
+                </li>
+                <li class="overflow-hidden">
+                    <a href="#trial" class="menu-link-item block font-display-thai text-3xl sm:text-5xl font-semibold text-zinc-200 hover:text-emerald-400 transition-colors" style="transition-delay: 230ms;" data-i18n="menuTrial">
+                        04. ขอรหัสทดลองใช้ฟรี 10 ครั้ง / วัน
+                    </a>
+                </li>
+                <li class="overflow-hidden">
+                    <a href="#download" class="menu-link-item block font-display-thai text-3xl sm:text-5xl font-semibold text-zinc-200 hover:text-emerald-400 transition-colors" style="transition-delay: 260ms;" data-i18n="k9">
+                        05. ดาวน์โหลดและติดตั้งแอพพลิเคชัน
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <div class="max-w-5xl mx-auto w-full pt-8 border-t border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="text-xs text-zinc-400 font-mono">
+                COMPANION APP FOR SUNO V3.5 / V4 / V4.5 // THAI & ENGLISH LYRICS
+            </div>
+            <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer" 
+               class="cta-capsule inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full bg-emerald-400 text-zinc-950 font-semibold text-sm transition-all duration-500 ease-awwwards">
+                <span data-i18n="k10">เข้าสู่แอพ DNA SONG AI</span>
+                <span class="cta-arrow-circle w-8 h-8 rounded-full bg-zinc-950 text-white flex items-center justify-center transition-all duration-500 ease-awwwards">
+                    <i class="ph-light ph-arrow-up-right cta-arrow-icon text-base transition-transform duration-500 ease-awwwards"></i>
+                </span>
+            </a>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. HERO SECTION: EDITORIAL SPLIT & SUNO COMPANION PREVIEW             -->
+    <!-- ===================================================================== -->
+    <main class="relative z-10">
+        <section class="pt-36 pb-24 md:pt-44 md:pb-36 px-5 sm:px-8 max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+                
+                <!-- Left Editorial Column (7 cols) -->
+                <div class="lg:col-span-7 space-y-8 reveal-up">
+                    <!-- Eyebrow Pill -->
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.03] border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-[11px] uppercase tracking-[0.16em] font-mono text-zinc-300" data-i18n="k11">
+                            COMPANION APP FOR SUNO AI • ระบบช่วยเขียนเนื้อเพลงและสร้างพร้อม
+                        </span>
+                    </div>
+
+                    <!-- High-Impact Editorial Headline -->
+                    <h1 class="font-display-thai text-4xl sm:text-5xl lg:text-[4rem] font-bold tracking-tight leading-[1.1] text-white" data-i18n="k12">
+                        ถอดรหัส DNA ดนตรี<br>
+                        <span class="bg-gradient-to-r from-emerald-300 via-teal-200 to-violet-400 bg-clip-text text-transparent">
+                            เขียนเนื้อเพลงและพร้อมสำหรับ SUNO AI
+                        </span>
+                    </h1>
+
+                    <!-- Refined Body Copy -->
+                    <p class="text-base sm:text-lg text-zinc-400 max-w-2xl leading-relaxed font-normal" data-i18n="k13">
+                        <strong class="text-zinc-200 font-medium">DNA SONG AI</strong> คือแอพเสริมคู่ใจที่ออกแบบมาเพื่อแก้ปัญหาการทำเพลงในโปรแกรม <strong class="text-emerald-300 font-medium">SUNO</strong> โดยเฉพาะ ช่วยแต่งเนื้อเพลงภาษาไทยและอังกฤษให้ลงจังหวะดนตรีอย่างเป็นธรรมชาติ พร้อมจัดวางโครงสร้าง Meta-Tags <code class="text-xs px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-mono">[Intro]</code> <code class="text-xs px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-mono">[Verse]</code> <code class="text-xs px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-mono">[Chorus]</code> และคำสั่ง Style / Exclude Prompts ให้คุณก๊อปปี้ไปสร้างเพลงระดับสตูดิโอได้ทันที
+                    </p>
+
+                    <!-- Primary Nested CTA & Secondary Action -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                        <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer"
+                           class="cta-capsule inline-flex items-center justify-between sm:justify-start gap-4 pl-7 pr-2.5 py-2.5 rounded-full bg-white text-zinc-950 font-semibold text-sm sm:text-base transition-all duration-500 ease-awwwards shadow-[0_0_40px_rgba(16,185,129,0.22)]">
+                            <span data-i18n="k14">เข้าใช้งาน DNA SONG AI</span>
+                            <span class="cta-arrow-circle w-10 h-10 rounded-full bg-zinc-950 text-white flex items-center justify-center transition-all duration-500 ease-awwwards">
+                                <i class="ph-light ph-arrow-up-right cta-arrow-icon text-lg transition-transform duration-500 ease-awwwards"></i>
+                            </span>
+                        </a>
+
+                        <a href="#synthesizer"
+                           class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-zinc-200 text-sm font-medium transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]">
+                            <i class="ph-thin ph-magic-wand text-emerald-400 text-xl"></i>
+                            <span data-i18n="k15">ทดลองสร้างเนื้อเพลง & พร้อม SUNO</span>
+                        </a>
+                    </div>
+
+                    <a href="#trial" class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-zinc-300 hover:text-white transition-colors duration-300 group">
+                        <span class="w-7 h-7 rounded-full bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center"><i class="ph-light ph-key text-emerald-400 text-sm"></i></span>
+                        <span data-i18n="heroTrial">ทดลองใช้ฟรี 10 ครั้ง / วัน — ขอรหัสเข้าใช้งานทาง LINE</span>
+                        <i class="ph-light ph-arrow-right text-sm text-emerald-400 transition-transform duration-500 group-hover:translate-x-1"></i>
+                    </a>
+
+                    <!-- Micro Proof Metrics -->
+                    <div class="grid grid-cols-3 gap-6 pt-6 border-t border-white/[0.07] max-w-lg">
+                        <div>
+                            <div class="font-display text-2xl sm:text-3xl font-bold text-white">100%</div>
+                            <div class="text-xs text-zinc-500 mt-1" data-i18n="k16">พร้อมใช้งานใน SUNO Custom Mode</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-2xl sm:text-3xl font-bold text-emerald-400">TH / EN</div>
+                            <div class="text-xs text-zinc-500 mt-1" data-i18n="k17">แต่งเนื้อร้องลงห้องดนตรีเป๊ะ</div>
+                        </div>
+                        <div>
+                            <div class="font-display text-2xl sm:text-3xl font-bold text-violet-400">Auto-Tag</div>
+                            <div class="text-xs text-zinc-500 mt-1" data-i18n="k18">กำกับท่อนร้องและดนตรีครบ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Double-Bezel SUNO Ready Package Card (5 cols) -->
+                <div class="lg:col-span-5 reveal-up" style="transition-delay: 140ms;">
+                    <!-- Outer Glass Bezel -->
+                    <div class="p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_30px_80px_rgba(0,0,0,0.85)]">
+                        <!-- Inner Core Card -->
+                        <div class="rounded-[calc(2rem-0.5rem)] bg-[#0A0A0D] p-6 sm:p-7 border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] relative overflow-hidden">
+                            
+                            <!-- Subtle Internal Glow -->
+                            <div class="absolute -top-24 -right-24 w-48 h-48 rounded-full bg-violet-500/20 blur-3xl pointer-events-none"></div>
+                            <div class="absolute -bottom-24 -left-24 w-48 h-48 rounded-full bg-emerald-500/20 blur-3xl pointer-events-none"></div>
+
+                            <!-- Card Header -->
+                            <div class="flex items-center justify-between pb-5 border-b border-white/[0.07]">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center">
+                                        <i class="ph-thin ph-music-notes-plus text-emerald-400 text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <div class="text-xs font-mono text-zinc-400">SUNO_PACKAGE // READY</div>
+                                        <div class="text-sm font-semibold text-white" data-i18n="k19">ชุดข้อมูลพร้อมวางใน SUNO AI</div>
+                                    </div>
+                                </div>
+                                <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono text-emerald-300">
+                                    V4.5 OPTIMIZED
+                                </span>
+                            </div>
+
+                            <!-- Live Animated Equalizer Visualizer -->
+                            <div class="my-5 p-4 rounded-2xl bg-black/50 border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.06)]">
+                                <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500 mb-3">
+                                    <span>RHYTHMIC CADENCE & DNA</span>
+                                    <span class="text-emerald-400">116 BPM • THAI LYRICS</span>
+                                </div>
+                                <div id="heroVisualizerBars" class="h-16 flex items-end justify-between gap-1.5 px-1">
+                                    <!-- Bars injected cleanly by JS -->
+                                </div>
+                            </div>
+
+                            <!-- Preview of Lyric + Style Sync -->
+                            <div class="space-y-3">
+                                <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07]">
+                                    <div class="flex items-center justify-between text-[10px] font-mono text-emerald-400 mb-1">
+                                        <span>1. STYLE OF MUSIC PROMPT</span>
+                                        <span>148 / 200 CHARS</span>
+                                    </div>
+                                    <p class="text-xs font-mono text-zinc-300 leading-relaxed">
+                                        80s Thai Synth-Pop, Warm Juno Analog Synth, Punchy Electronic Groove, Dreamy Vocal, 116 BPM
+                                    </p>
+                                </div>
+
+                                <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07]">
+                                    <div class="text-[10px] font-mono text-violet-400 mb-1">
+                                        2. LYRICS WITH SUNO META-TAGS
+                                    </div>
+                                    <p class="text-xs font-mono text-zinc-300 leading-relaxed">
+                                        <span class="text-emerald-400">[Verse 1 - Intimate Vocal]</span><br>
+                                        แสงไฟนีออนสะท้อนบนถนนที่ว่างเปล่า<br>
+                                        <span class="text-violet-300">(Echoes in the night)</span>
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Bottom Action Link inside Card -->
+                            <div class="mt-5 pt-4 border-t border-white/[0.07] flex items-center justify-between">
+                                <span class="text-xs text-zinc-400" data-i18n="k20">ทดลองฟรี 10 ครั้ง / วัน</span>
+                                <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer" 
+                                   class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">
+                                    <span data-i18n="k21">เปิดแอพทันที</span>
+                                    <i class="ph-light ph-arrow-up-right text-sm"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 3. INTERACTIVE SUNO COMPANION STUDIO (3-MODULE SYNCHRONIZED OUTPUT)   -->
+        <!-- ===================================================================== -->
+        <section id="synthesizer" class="py-24 md:py-36 px-5 sm:px-8 max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal-up">
+                <span class="text-xs font-mono uppercase tracking-[0.22em] text-violet-400 block mb-3">
+                    01 // INTERACTIVE SUNO COMPANION STUDIO
+                </span>
+                <h2 class="font-display-thai text-3xl sm:text-5xl font-bold text-white tracking-tight" data-i18n="k22">
+                    ห้องจำลองเขียนเนื้อเพลงและสร้างพร้อม SUNO
+                </h2>
+                <p class="text-zinc-400 text-base sm:text-lg mt-4" data-i18n="k23">
+                    เลือกแนวเพลงด้านล่างเพื่อดูผลลัพธ์ทั้ง 3 ส่วนที่ <span class="text-zinc-200 font-medium">DNA SONG AI</span> จัดเตรียมให้พร้อมก๊อปปี้ไปวางในหน้า <strong class="text-emerald-400 font-medium">Custom Mode ของโปรแกรม SUNO</strong> ได้ทันที
+                </p>
+            </div>
+
+            <!-- Double-Bezel Interactive Console -->
+            <div class="p-2 sm:p-3 rounded-[2.25rem] bg-white/[0.03] border border-white/10 backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,0.9)] reveal-up">
+                <div class="rounded-[calc(2.25rem-0.5rem)] sm:rounded-[calc(2.25rem-0.75rem)] bg-[#08080A] border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] p-6 sm:p-10">
+                    
+                    <!-- Genre / Use-Case Selector Pills -->
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-8 border-b border-white/[0.07]">
+                        <div class="text-xs font-mono uppercase tracking-wider text-zinc-400 flex items-center gap-2">
+                            <i class="ph-thin ph-faders text-emerald-400 text-lg"></i>
+                            <span data-i18n="k24">เลือกสไตล์เพลงที่ต้องการสร้าง:</span>
+                        </div>
+                        <div id="genreSelectorGroup" class="flex flex-wrap gap-2.5">
+                            <button type="button" data-genre="synthpop" class="genre-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-emerald-400 text-zinc-950 shadow-[0_0_20px_rgba(16,185,129,0.3)]" data-i18n="k25">
+                                80s Synth-Pop / เรโทรป๊อป
+                            </button>
+                            <button type="button" data-genre="numetal" class="genre-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-white/[0.04] hover:bg-white/[0.09] text-zinc-300 border border-white/10" data-i18n="k26">
+                                Nu Metal / ร็อกดุดัน
+                            </button>
+                            <button type="button" data-genre="neosoul" class="genre-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-white/[0.04] hover:bg-white/[0.09] text-zinc-300 border border-white/10" data-i18n="k27">
+                                Neo-Soul / โซลนุ่มลึก
+                            </button>
+                            <button type="button" data-genre="thaifunk" class="genre-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-white/[0.04] hover:bg-white/[0.09] text-zinc-300 border border-white/10" data-i18n="k28">
+                                Thai Funk Disco / ฟังก์ดิสโก้
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3 Synchronized Double-Bezel Output Modules -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-8 items-stretch">
+                        
+                        <!-- Left Column (5 Cols): Module A (Style Prompt) + Module B (Exclude Styles) -->
+                        <div class="lg:col-span-5 flex flex-col gap-6">
+                            
+                            <!-- Module A: Style of Music Prompt -->
+                            <div class="p-1.5 rounded-3xl bg-white/[0.02] border border-white/10 flex-1 flex flex-col">
+                                <div class="rounded-[calc(1.5rem-0.375rem)] bg-[#0D0D11] p-5 border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] flex-1 flex flex-col justify-between">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                                <span class="text-xs font-mono font-semibold text-white">STYLE OF MUSIC</span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span id="styleCharCounter" class="text-[11px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                                                    156 / 200 chars
+                                                </span>
+                                                <button id="copyStyleBtn" type="button" 
+                                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[11px] text-zinc-200 transition-colors">
+                                                    <i class="ph-light ph-copy text-xs text-emerald-400"></i>
+                                                    <span>Copy</span>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <p id="synthStylePrompt" class="mt-3.5 font-mono text-xs sm:text-sm text-emerald-300 leading-relaxed">
+                                            80s Thai Synth-Pop, Warm Juno Analog Synth Pad, Punchy Electronic Drums, Retro Bassline, Dreamy Modern T-Pop Vocal, Shimmering Reverb, 116 BPM
+                                        </p>
+                                    </div>
+                                    <div class="mt-4 pt-3 border-t border-white/[0.05] flex items-center justify-between text-[11px] text-zinc-500 font-mono">
+                                        <span id="synthCodeId">DNA-ID: #SYN-80S-TH</span>
+                                        <span>AUTO-CLAMPED FOR SUNO</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Module B: Exclude Styles -->
+                            <div class="p-1.5 rounded-3xl bg-white/[0.02] border border-white/10">
+                                <div class="rounded-[calc(1.5rem-0.375rem)] bg-[#0D0D11] p-5 border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]">
+                                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
+                                        <div class="flex items-center gap-2">
+                                            <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+                                            <span class="text-xs font-mono font-semibold text-white">EXCLUDE STYLES</span>
+                                        </div>
+                                        <button id="copyExcludeBtn" type="button" 
+                                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/10 text-[11px] text-zinc-200 transition-colors">
+                                            <i class="ph-light ph-copy text-xs text-rose-400"></i>
+                                            <span>Copy</span>
+                                        </button>
+                                    </div>
+                                    <p id="synthExcludePrompt" class="mt-3 font-mono text-xs text-rose-300/90 leading-relaxed">
+                                        no acoustic guitar, no heavy distortion, no muddy bass, no off-key autotune, no live crowd noise
+                                    </p>
+                                    <p class="mt-2.5 text-[11px] text-zinc-500" data-i18n="k29">
+                                        *ตัดเสียงรบกวนและเครื่องดนตรีที่ไม่ต้องการ เพื่อให้ SUNO ร้องชัดและมิกซ์ใสสะอาด
+                                    </p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- Right Column (7 Cols): Module C (SUNO-Formatted Lyrics & Meta-Tags) -->
+                        <div class="lg:col-span-7 p-1.5 rounded-3xl bg-white/[0.02] border border-white/10 flex flex-col">
+                            <div class="rounded-[calc(1.5rem-0.375rem)] bg-[#0D0D11] p-5 sm:p-6 border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)] flex-1 flex flex-col justify-between">
+                                <div>
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-white/[0.07]">
+                                        <div class="flex items-center gap-2">
+                                            <i class="ph-thin ph-microphone-stage text-violet-400 text-lg"></i>
+                                            <span class="text-xs font-mono font-semibold text-white">SUNO-FORMATTED LYRICS & META-TAGS</span>
+                                        </div>
+                                        <button id="copyLyricBtn" type="button" 
+                                                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-violet-500/15 hover:bg-violet-500/25 border border-violet-500/30 text-xs text-violet-200 transition-colors">
+                                            <i class="ph-light ph-copy text-sm text-violet-300"></i>
+                                            <span data-i18n="k30">คัดลอกเนื้อเพลงทั้งหมด</span>
+                                        </button>
+                                    </div>
+
+                                    <!-- Lyric Output Box (Zero Broken Quotation Marks) -->
+                                    <pre id="synthLyricBlueprint" class="mt-4 p-4 rounded-2xl bg-black/55 border border-white/[0.06] font-mono text-xs sm:text-[13px] text-zinc-200 whitespace-pre-wrap leading-relaxed overflow-x-auto max-h-[290px]">[Intro - Lush Analog Synth Arpeggio]
+
+[Verse 1 - Soft Intimate Thai Vocal]
+ค่ำคืนนี้มีเพียงแสงไฟที่ยังเดินไปพร้อมกัน
+เสียงหัวใจเต้นตามจังหวะของวันวานที่คุ้นเคย
+(Fading echoes in the neon light)
+
+[Chorus - Soaring Emotional Hook, Wide Stereo]
+ปลดปล่อยเสียงในใจ ให้ทำนองพาเราล่องลอยไป
+ในจักรวาลแห่งเสียงเพลงที่ไม่มีวันจางหาย
+(Ooh, fly away tonight)</pre>
+                                </div>
+
+                                <!-- Bottom Action Bar Inside Lyrics Module -->
+                                <div class="mt-5 pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                                    <div class="flex items-center gap-2 text-xs text-zinc-400">
+                                        <i class="ph-thin ph-check-circle text-emerald-400 text-base"></i>
+                                        <span data-i18n="k31">จัดวรรคตอนลงห้องดนตรี ไร้เครื่องหมายคำพูดกวนเสียงร้อง</span>
+                                    </div>
+                                    <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer"
+                                       class="cta-capsule w-full sm:w-auto inline-flex items-center justify-between sm:justify-center gap-3 pl-5 pr-2 py-2 rounded-full bg-emerald-400 text-zinc-950 font-semibold text-xs sm:text-sm transition-all duration-500 ease-awwwards">
+                                        <span data-i18n="k32">ส่งไปสร้างเพลงใน SUNO / เปิดแอพ</span>
+                                        <span class="cta-arrow-circle w-7 h-7 rounded-full bg-zinc-950 text-white flex items-center justify-center transition-all duration-500 ease-awwwards">
+                                            <i class="ph-light ph-arrow-up-right cta-arrow-icon text-sm transition-transform duration-500 ease-awwwards"></i>
+                                        </span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 4. ASYMMETRICAL BENTO GRID: COMPANION CAPABILITIES FOR SUNO AI        -->
+        <!-- ===================================================================== -->
+        <section id="architecture" class="py-24 md:py-36 px-5 sm:px-8 max-w-7xl mx-auto">
+            <!-- Section Header -->
+            <div class="max-w-3xl mb-16 reveal-up">
+                <span class="text-xs font-mono uppercase tracking-[0.22em] text-emerald-400 block mb-3">
+                    02 // WHY USE WITH SUNO AI?
+                </span>
+                <h2 class="font-display-thai text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.15]" data-i18n="k33">
+                    ทำไมต้องใช้ DNA SONG AI<br>ควบคู่กับโปรแกรม SUNO?
+                </h2>
+                <p class="text-zinc-400 text-base sm:text-lg mt-4 leading-relaxed" data-i18n="k34">
+                    การพิมพ์สั่ง SUNO แบบทั่วไปมักได้เพลงที่ร้องเพี้ยน จบห้วน หรือดนตรีไม่ตรงใจ แอพเสริมของเราทำหน้าที่เป็น <strong class="text-zinc-200 font-medium">Co-Producer ส่วนตัว</strong> ที่ช่วยจัดการทุกโครงสร้างให้สมบูรณ์ก่อนกด Generate
+                </p>
+            </div>
+
+            <!-- Asymmetrical Bento Grid (12 Columns, Collapses to Single Column on Mobile) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+                
+                <!-- Bento Card 1: Large Span (7 Cols) - Rhythmic Lyric Architect -->
+                <div class="md:col-span-7 p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 backdrop-blur-xl reveal-up">
+                    <div class="h-full rounded-[calc(2rem-0.5rem)] bg-[#09090B] p-7 sm:p-9 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] flex flex-col justify-between relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none group-hover:bg-emerald-500/15 transition-colors duration-700"></div>
+                        
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center mb-6">
+                                <i class="ph-thin ph-pen-nib text-emerald-400 text-2xl"></i>
+                            </div>
+                            <h3 class="font-display-thai text-2xl font-semibold text-white mb-3" data-i18n="k35">
+                                ระบบเขียนเนื้อเพลงที่เข้าใจจังหวะ SUNO (Rhythmic Lyric Architect)
+                            </h3>
+                            <p class="text-zinc-400 text-sm sm:text-base leading-relaxed max-w-xl" data-i18n="k36">
+                                ออกแบบคำคล้องจองและแบ่งวรรคตอนตามห้องดนตรีอย่างแม่นยำ พร้อมแทรก Meta-Tags กำกับอารมณ์การร้องในแต่ละท่อน เช่น <code class="text-emerald-300 text-xs font-mono">[Verse]</code>, <code class="text-emerald-300 text-xs font-mono">[Pre-Chorus]</code>, <code class="text-emerald-300 text-xs font-mono">[Hook]</code> และเสียงประสาน <code class="text-violet-300 text-xs font-mono">(Harmony)</code> เพื่อลดอาการ SUNO ร้องรัวหรือข้ามคำ
+                            </p>
+                        </div>
+
+                        <!-- Visual Layer Pill Stack -->
+                        <div class="mt-8 pt-6 border-t border-white/[0.06] grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07]">
+                                <div class="text-[11px] font-mono text-emerald-400 mb-1">STRUCTURE</div>
+                                <div class="text-xs font-medium text-zinc-200">[Verse] • [Chorus] • [Bridge]</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07]">
+                                <div class="text-[11px] font-mono text-violet-400 mb-1">BACKING VOCALS</div>
+                                <div class="text-xs font-medium text-zinc-200">(Harmony) & Ad-libs</div>
+                            </div>
+                            <div class="p-3.5 rounded-2xl bg-white/[0.02] border border-white/[0.07]">
+                                <div class="text-[11px] font-mono text-teal-300 mb-1">CLEAN SYNTAX</div>
+                                <div class="text-xs font-medium text-zinc-200" data-i18n="k37">ไร้เครื่องหมายกวนเสียงร้อง</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento Card 2: Narrow Span (5 Cols) - Track DNA Extractor -->
+                <div class="md:col-span-5 p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 backdrop-blur-xl reveal-up" style="transition-delay: 100ms;">
+                    <div class="h-full rounded-[calc(2rem-0.5rem)] bg-[#09090B] p-7 sm:p-9 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] flex flex-col justify-between relative overflow-hidden group">
+                        <div class="absolute -bottom-16 -right-16 w-60 h-60 bg-violet-500/15 rounded-full blur-3xl pointer-events-none"></div>
+                        
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-violet-500/10 border border-violet-500/25 flex items-center justify-center mb-6">
+                                <i class="ph-thin ph-dna text-violet-400 text-2xl"></i>
+                            </div>
+                            <h3 class="font-display-thai text-2xl font-semibold text-white mb-3" data-i18n="k38">
+                                ถอด DNA แนวเพลง (Track DNA Extractor)
+                            </h3>
+                            <p class="text-zinc-400 text-sm sm:text-base leading-relaxed" data-i18n="k39">
+                                วิเคราะห์โครงสร้างซาวด์ เครื่องดนตรีหลัก ค่า BPM และบรรยากาศการมิกซ์เสียง ให้กลายเป็นคีย์เวิร์ดภาษาอังกฤษเชิงลึกที่ SUNO เข้าใจและสร้างดนตรีออกมาได้สมจริงที่สุด
+                            </p>
+                        </div>
+
+                        <div class="mt-8 p-4 rounded-2xl bg-black/50 border border-white/[0.07] font-mono text-xs text-zinc-300 space-y-1.5">
+                            <div class="text-emerald-400">// EXTRACTED SONIC TOKENS</div>
+                            <div class="text-zinc-300">Analog Synth • Rhodes Piano • Tight 808 • Wide Stereo Master • 116 BPM</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento Card 3: Narrow Span (5 Cols) - Auto-Clamp Character Limit -->
+                <div class="md:col-span-5 p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 backdrop-blur-xl reveal-up" style="transition-delay: 160ms;">
+                    <div class="h-full rounded-[calc(2rem-0.5rem)] bg-[#09090B] p-7 sm:p-9 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] flex flex-col justify-between">
+                        <div>
+                            <div class="w-12 h-12 rounded-2xl bg-white/[0.05] border border-white/15 flex items-center justify-center mb-6">
+                                <i class="ph-thin ph-text-aa text-zinc-200 text-2xl"></i>
+                            </div>
+                            <h3 class="font-display-thai text-2xl font-semibold text-white mb-3" data-i18n="k40">
+                                คุมความยาวตัวอักษรเป๊ะ (Auto-Clamp Limit)
+                            </h3>
+                            <p class="text-zinc-400 text-sm sm:text-base leading-relaxed" data-i18n="k41">
+                                ช่อง Style of Music ของ SUNO มีขีดจำกัดตัวอักษร ระบบจะช่วยคัดกรองและจัดเรียงคำสั่งที่สำคัญที่สุดให้อยู่ภายในโควต้าของ SUNO V3.5 / V4 / V4.5 อัตโนมัติ ไม่โดนตัดคำกลางคัน
+                            </p>
+                        </div>
+
+                        <!-- Dynamic Quota Bar -->
+                        <div class="mt-8 space-y-2">
+                            <div class="flex justify-between text-[11px] font-mono text-zinc-400">
+                                <span>SUNO STYLE QUOTA</span>
+                                <span class="text-emerald-400">156 / 200 CHARS (OPTIMAL)</span>
+                            </div>
+                            <div class="h-2.5 w-full rounded-full bg-white/[0.05] p-0.5">
+                                <div class="w-[78%] h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-300"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bento Card 4: Wide Span (7 Cols) - Smart Exclude Tags & Presets -->
+                <div class="md:col-span-7 p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 backdrop-blur-xl reveal-up" style="transition-delay: 220ms;">
+                    <div class="h-full rounded-[calc(2rem-0.5rem)] bg-[#09090B] p-7 sm:p-9 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-8 relative overflow-hidden">
+                        <div class="space-y-4 max-w-md">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center">
+                                <i class="ph-thin ph-prohibit text-rose-400 text-2xl"></i>
+                            </div>
+                            <h3 class="font-display-thai text-2xl font-semibold text-white" data-i18n="k42">
+                                คลังสูตรสำเร็จ & Exclude Tags อัจฉริยะ
+                            </h3>
+                            <p class="text-zinc-400 text-sm sm:text-base leading-relaxed" data-i18n="k43">
+                                ป้องกันปัญหาเสียงร้องแตก เสียงดนตรีรก หรือเครื่องดนตรีหลุดแนว ด้วยระบบสร้างชุดคำสั่ง <code class="text-rose-300 text-xs font-mono">Exclude Styles</code> อัตโนมัติที่จับคู่กับแนวเพลงของคุณอย่างลงตัว
+                            </p>
+                            <div class="pt-2">
+                                <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer"
+                                   class="cta-capsule inline-flex items-center gap-3 pl-5 pr-2 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-white text-xs sm:text-sm font-medium transition-all duration-500 ease-awwwards">
+                                    <span data-i18n="k44">ทดลองใช้งานสูตรสำเร็จในแอพ</span>
+                                    <span class="cta-arrow-circle w-7 h-7 rounded-full bg-emerald-400 text-zinc-950 flex items-center justify-center transition-all duration-500 ease-awwwards">
+                                        <i class="ph-light ph-arrow-up-right cta-arrow-icon text-sm transition-transform duration-500 ease-awwwards"></i>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Decorative Exclude Emblem -->
+                        <div class="w-full sm:w-48 h-48 rounded-3xl bg-gradient-to-br from-emerald-500/10 via-transparent to-rose-500/15 border border-white/10 flex flex-col items-center justify-center p-4 text-center shrink-0 shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)]">
+                            <i class="ph-thin ph-sliders text-5xl text-emerald-400 mb-2"></i>
+                            <span class="font-mono text-xs text-white font-semibold">CLEAN AUDIO</span>
+                            <span class="text-[11px] text-zinc-400 mt-1" data-i18n="k45">ประหยัดเครดิต SUNO<br>ได้เพลงตรงใจตั้งแต่ครั้งแรก</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5. WORKFLOW STEPS: 3-STAGE SUNO COMPANION WORKFLOW                    -->
+        <!-- ===================================================================== -->
+        <section id="workflow" class="py-24 md:py-32 px-5 sm:px-8 max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6 reveal-up">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-[0.22em] text-emerald-400 block mb-3">
+                        03 // SEAMLESS SUNO WORKFLOW
+                    </span>
+                    <h2 class="font-display-thai text-3xl sm:text-5xl font-bold text-white tracking-tight" data-i18n="k46">
+                        ใช้งานร่วมกับ SUNO ง่ายๆ ใน 3 ขั้นตอน
+                    </h2>
+                </div>
+                <p class="text-zinc-400 text-sm sm:text-base max-w-md" data-i18n="k47">
+                    ประหยัดเครดิตการกด Generate ในโปรแกรม SUNO ด้วยการเตรียมเนื้อเพลงและรหัสเสียงให้พร้อม 100% จาก DNA SONG AI
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Step 1 -->
+                <div class="p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 reveal-up">
+                    <div class="h-full rounded-[calc(2rem-0.5rem)] bg-[#09090B] p-7 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
+                        <div class="flex items-center justify-between mb-8">
+                            <span class="font-mono text-xs px-3 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/10">STEP 01</span>
+                            <i class="ph-thin ph-sparkle text-2xl text-emerald-400"></i>
+                        </div>
+                        <h3 class="font-display-thai text-xl font-semibold text-white mb-2.5" data-i18n="k48">เลือกแนวเพลงและหัวข้อเรื่อง</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="k49">
+                            เปิดแอพ <strong class="text-zinc-200 font-medium">DNA SONG AI</strong> เลือกแนวเพลง อารมณ์ และใส่ไอเดียเนื้อหาเพลงภาษาไทยหรืออังกฤษที่คุณต้องการ
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 reveal-up" style="transition-delay: 100ms;">
+                    <div class="h-full rounded-[calc(2rem-0.5rem)] bg-[#09090B] p-7 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
+                        <div class="flex items-center justify-between mb-8">
+                            <span class="font-mono text-xs px-3 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/10">STEP 02</span>
+                            <i class="ph-thin ph-file-text text-2xl text-violet-400"></i>
+                        </div>
+                        <h3 class="font-display-thai text-xl font-semibold text-white mb-2.5" data-i18n="k50">รับเนื้อเพลง & พร้อมสำเร็จรูป</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="k51">
+                            ระบบจะสร้างเนื้อร้องที่แบ่งท่อนด้วย Meta-Tags <code class="text-xs text-emerald-300 font-mono">[Verse]</code> <code class="text-xs text-emerald-300 font-mono">[Chorus]</code> พร้อมชุดคำสั่ง Style และ Exclude Prompts ที่สมบูรณ์
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 reveal-up" style="transition-delay: 200ms;">
+                    <div class="h-full rounded-[calc(2rem-0.5rem)] bg-[#09090B] p-7 border border-white/[0.05] shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]">
+                        <div class="flex items-center justify-between mb-8">
+                            <span class="font-mono text-xs px-3 py-1 rounded-full bg-white/[0.05] text-zinc-300 border border-white/10">STEP 03</span>
+                            <i class="ph-thin ph-disc text-2xl text-teal-300"></i>
+                        </div>
+                        <h3 class="font-display-thai text-xl font-semibold text-white mb-2.5" data-i18n="k52">วางใน SUNO Custom Mode</h3>
+                        <p class="text-sm text-zinc-400 leading-relaxed" data-i18n="k53">
+                            กดคัดลอกไปวางในช่อง Lyrics และ Style of Music ของโปรแกรม <strong class="text-zinc-200 font-medium">SUNO AI</strong> แล้วกด Create เพื่อรับผลงานเพลงระดับมาสเตอร์ทันที
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 5.5 FREE TRIAL ACCESS: LINE QR CONTACT (10 uses / day)                -->
+        <!-- ===================================================================== -->
+        <section id="trial" class="py-24 md:py-32 px-5 sm:px-8 max-w-7xl mx-auto">
+            <div class="p-2.5 sm:p-3 rounded-[2.5rem] bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/15 backdrop-blur-2xl shadow-[0_40px_100px_rgba(0,0,0,0.95)] reveal-up">
+                <div class="rounded-[calc(2.5rem-0.625rem)] bg-[#070709] p-6 sm:p-12 lg:p-16 border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] relative overflow-hidden">
+                    <div class="absolute -top-24 -left-24 w-[420px] h-[260px] bg-emerald-500/15 blur-[100px] pointer-events-none"></div>
+                    <div class="absolute -bottom-24 -right-24 w-[420px] h-[260px] bg-violet-500/15 blur-[100px] pointer-events-none"></div>
+
+                    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                        <!-- Copy -->
+                        <div class="lg:col-span-7 space-y-7">
+                            <span class="text-xs font-mono uppercase tracking-[0.22em] text-emerald-400 block" data-i18n="trialLabel">04 // FREE TRIAL ACCESS</span>
+                            <h2 class="font-display-thai text-3xl sm:text-5xl font-bold text-white tracking-tight leading-[1.15]" data-i18n="trialTitle">ขอรหัสเข้าทดลองใช้งาน<br>ฟรี 10 ครั้ง / วัน</h2>
+                            <p class="text-zinc-400 text-base sm:text-lg leading-relaxed max-w-xl" data-i18n="trialLead">เข้ากลุ่ม LINE แล้วแจ้งขอรหัสเข้าใช้งาน จากนั้นนำรหัสไปกรอกในแอพ <strong class="text-white font-medium">DNA SONG AI</strong> ก็เริ่มเขียนเนื้อเพลงและสร้างชุดพร้อมสำหรับ SUNO ได้ทันที</p>
+
+                            <div class="grid grid-cols-2 gap-3 max-w-md">
+                                <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+                                    <div class="font-display text-2xl font-bold text-emerald-400" data-i18n="chip1">10 ครั้ง / วัน</div>
+                                    <div class="text-xs text-zinc-500 mt-1" data-i18n="chip1s">ใช้งานฟรีต่อรหัสทดลอง</div>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08]">
+                                    <div class="font-display text-2xl font-bold text-violet-400" data-i18n="chip2">ผ่าน LINE</div>
+                                    <div class="text-xs text-zinc-500 mt-1" data-i18n="chip2s">สแกน QR Code เพื่อติดต่อ</div>
+                                </div>
+                            </div>
+
+                            <ol class="space-y-4 pt-1">
+                            <li class="flex items-start gap-4">
+                                <span class="shrink-0 w-8 h-8 rounded-full bg-white/[0.05] border border-white/10 font-mono text-xs text-emerald-300 flex items-center justify-center">1</span>
+                                <span class="text-sm sm:text-base text-zinc-300 leading-relaxed pt-0.5" data-i18n="tStep1">สแกน QR Code ด้วย LINE (หรือกดปุ่มด้านล่างบนมือถือ)</span>
+                            </li>
+                            <li class="flex items-start gap-4">
+                                <span class="shrink-0 w-8 h-8 rounded-full bg-white/[0.05] border border-white/10 font-mono text-xs text-emerald-300 flex items-center justify-center">2</span>
+                                <span class="text-sm sm:text-base text-zinc-300 leading-relaxed pt-0.5" data-i18n="tStep2">เข้ากลุ่มแล้วแจ้งขอรหัสเข้าทดลองใช้งาน</span>
+                            </li>
+                            <li class="flex items-start gap-4">
+                                <span class="shrink-0 w-8 h-8 rounded-full bg-white/[0.05] border border-white/10 font-mono text-xs text-emerald-300 flex items-center justify-center">3</span>
+                                <span class="text-sm sm:text-base text-zinc-300 leading-relaxed pt-0.5" data-i18n="tStep3">นำรหัสไปกรอกในแอพ แล้วเริ่มสร้างเพลงได้ฟรี 10 ครั้งต่อวัน</span>
+                            </li>
+                            </ol>
+
+                            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+                                <a href="https://line.me/ti/g2/5rZrlRhYylyzCJxLOz2ToJKmIH28n9ZdSO8Azw?utm_source=invitation&utm_medium=QR_code&utm_campaign=default" target="_blank" rel="noopener noreferrer"
+                                   class="cta-capsule inline-flex items-center justify-between sm:justify-start gap-4 pl-7 pr-2.5 py-2.5 rounded-full bg-emerald-400 text-zinc-950 font-semibold text-sm sm:text-base transition-all duration-500 ease-awwwards shadow-[0_0_40px_rgba(16,185,129,0.25)]">
+                                    <span data-i18n="trialBtn">เข้ากลุ่ม LINE เพื่อขอรหัส</span>
+                                    <span class="cta-arrow-circle w-10 h-10 rounded-full bg-zinc-950 text-white flex items-center justify-center transition-all duration-500 ease-awwwards">
+                                        <i class="ph-light ph-arrow-up-right cta-arrow-icon text-lg transition-transform duration-500 ease-awwwards"></i>
+                                    </span>
+                                </a>
+                                <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer"
+                                   class="inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-full bg-white/[0.03] hover:bg-white/[0.07] border border-white/10 text-zinc-200 text-sm font-medium transition-all duration-300 shadow-[inset_0_1px_1px_rgba(255,255,255,0.08)]">
+                                    <i class="ph-thin ph-key text-emerald-400 text-xl"></i>
+                                    <span data-i18n="trialOpen">มีรหัสแล้ว เปิดแอพ</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- QR card -->
+                        <div class="lg:col-span-5 flex justify-center">
+                            <div class="p-2 rounded-[2rem] bg-white/[0.03] border border-white/10 backdrop-blur-xl w-full max-w-[340px]">
+                                <div class="rounded-[calc(2rem-0.5rem)] bg-[#0A0A0D] p-6 border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] flex flex-col items-center text-center">
+                                    <div class="p-3 rounded-3xl bg-white shadow-[0_0_60px_rgba(16,185,129,0.22)]">
+                                        <img src="data:image/jpeg;base64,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" width="255" height="255" alt="QR Code สำหรับเข้ากลุ่ม LINE / LINE group QR code" class="block w-52 h-52 sm:w-60 sm:h-60 rounded-xl" decoding="async">
+                                    </div>
+                                    <div class="mt-5 text-sm font-semibold text-white" data-i18n="qrTitle">สแกนด้วย LINE เพื่อขอรหัส</div>
+                                    <div class="mt-1 text-xs text-zinc-500" data-i18n="qrSub">หรือกดปุ่มด้านซ้ายบนมือถือ</div>
+                                    <button id="copyLineBtn" type="button" class="mt-4 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs text-zinc-300 transition-colors">
+                                        <i class="ph-light ph-copy text-sm text-emerald-400"></i>
+                                        <span data-i18n="copyLine">คัดลอกลิงก์ LINE</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- 6. FINAL DOWNLOAD & LAUNCH HUB (Double-Bezel Heroic Banner)           -->
+        <!-- ===================================================================== -->
+        <section id="download" class="py-24 md:py-36 px-5 sm:px-8 max-w-7xl mx-auto">
+            <div class="p-2.5 sm:p-3 rounded-[2.5rem] bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/15 backdrop-blur-2xl shadow-[0_40px_100px_rgba(0,0,0,0.95)] reveal-up">
+                <div class="rounded-[calc(2.5rem-0.625rem)] bg-[#070709] px-6 py-16 sm:px-14 sm:py-24 border border-white/[0.06] shadow-[inset_0_1px_1px_rgba(255,255,255,0.15)] relative overflow-hidden text-center">
+                    
+                    <!-- Ambient Radial Glows inside Download Box -->
+                    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[520px] h-[260px] bg-emerald-500/15 blur-[100px] pointer-events-none"></div>
+                    <div class="absolute bottom-0 left-1/3 w-[400px] h-[200px] bg-violet-500/15 blur-[100px] pointer-events-none"></div>
+
+                    <div class="relative z-10 max-w-3xl mx-auto space-y-8">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-xs font-mono text-emerald-300">
+                            <i class="ph-thin ph-download-simple text-base"></i>
+                            <span>OFFICIAL SUNO COMPANION APP • READY TO USE</span>
+                        </div>
+
+                        <h2 class="font-display-thai text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.12]" data-i18n="k54">
+                            ยกระดับการทำเพลง SUNO<br>ด้วยแอพเสริมคู่ใจนักแต่งเพลง AI
+                        </h2>
+
+                        <p class="text-zinc-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed" data-i18n="k55">
+                            เข้าใช้งานและติดตั้ง <strong class="text-white font-medium">DNA SONG AI</strong> ได้ทันที รองรับทั้งบนมือถือ แท็บเล็ต และคอมพิวเตอร์ ช่วยเขียนเนื้อเพลงและสร้างชุดพร้อมสำหรับโปรแกรม SUNO ได้ฟรีวันนี้
+                        </p>
+
+                        <!-- Primary Nested Download CTA -->
+                        <div class="pt-4 flex flex-col items-center gap-5">
+                            <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer"
+                               class="cta-capsule inline-flex items-center gap-4 pl-8 pr-3 py-3 rounded-full bg-white text-zinc-950 font-bold text-base sm:text-lg transition-all duration-500 ease-awwwards shadow-[0_0_50px_rgba(16,185,129,0.3)]">
+                                <span data-i18n="k56">ดาวน์โหลดและเปิดใช้งาน DNA SONG AI</span>
+                                <span class="cta-arrow-circle w-11 h-11 rounded-full bg-zinc-950 text-white flex items-center justify-center transition-all duration-500 ease-awwwards">
+                                    <i class="ph-light ph-arrow-up-right cta-arrow-icon text-xl transition-transform duration-500 ease-awwwards"></i>
+                                </span>
+                            </a>
+
+                            <!-- Direct URL Pill with Copy Option -->
+                            <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-400 font-mono">
+                                <span data-i18n="k57">ลิงก์เข้าใช้งานตรง:</span>
+                                <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline">
+                                    https://ran-cham-prom-suno.vercel.app
+                                </a>
+                                <button id="copyUrlBtn" type="button" class="ml-1 px-2.5 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-zinc-300 transition-colors" data-i18n="k58">
+                                    คัดลอกลิงก์
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Platform Compatibility Badges -->
+                        <div class="pt-8 border-t border-white/[0.07] flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs text-zinc-400">
+                            <div class="flex items-center gap-2">
+                                <i class="ph-thin ph-device-mobile text-lg text-emerald-400"></i>
+                                <span data-i18n="k59">รองรับ iOS & Android (PWA)</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="ph-thin ph-desktop text-lg text-violet-400"></i>
+                                <span data-i18n="k60">ใช้งานคู่กับ SUNO บน PC / Mac ได้สะดวก</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="ph-thin ph-check-circle text-lg text-teal-300"></i>
+                                <span data-i18n="k61">รองรับ SUNO V3.5 / V4 / V4.5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 7. MINIMALIST ARCHITECTURAL FOOTER                                    -->
+    <!-- ===================================================================== -->
+    <footer class="relative z-10 border-t border-white/[0.07] py-12 px-5 sm:px-8 max-w-7xl mx-auto">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-white/[0.04] border border-white/10 flex items-center justify-center">
+                    <i class="ph-thin ph-dna text-emerald-400 text-lg"></i>
+                </div>
+                <span class="font-display font-bold text-sm text-white tracking-tight">DNA SONG AI</span>
+                <span class="text-xs text-zinc-600">|</span>
+                <span class="text-xs text-zinc-500" data-i18n="k62">แอพเสริมช่วยเขียนเนื้อเพลงและสร้างพร้อมสำหรับ SUNO AI</span>
+            </div>
+
+            <div class="flex items-center gap-6 text-xs text-zinc-400">
+                <a href="#synthesizer" class="hover:text-white transition-colors">SUNO Studio</a>
+                <a href="#architecture" class="hover:text-white transition-colors" data-i18n="k63">ฟีเจอร์หลัก</a>
+                <a href="https://ran-cham-prom-suno.vercel.app" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 transition-colors font-medium" data-i18n="k64">
+                    เข้าสู่แอพพลิเคชัน ↗
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom Non-Blocking Toast Notification -->
+    <div id="toastNotification" role="status" aria-live="polite"
+         class="toast-banner fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#111115]/95 backdrop-blur-xl border border-emerald-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+        <div class="w-7 h-7 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+            <i class="ph-light ph-check text-sm"></i>
+        </div>
+        <span id="toastMessage" class="text-xs sm:text-sm font-medium text-zinc-100">คัดลอกเรียบร้อยแล้ว</span>
+    </div>
+
+    <!-- Language switch (TH / ENG) -->
+    <script>
+        (function () {
+            var LINE_URL = "https://line.me/ti/g2/5rZrlRhYylyzCJxLOz2ToJKmIH28n9ZdSO8Azw?utm_source=invitation&utm_medium=QR_code&utm_campaign=default";
+            var EN = {
+ "heroTrial": "Free trial 10 uses / day — request your access code via LINE",
+ "menuTrial": "04. Request a Free Trial Code (10 / day)",
+ "navTrial": "Free Trial Code",
+ "trialLabel": "04 // FREE TRIAL ACCESS",
+ "trialTitle": "Request Your Trial Access Code<br>Free 10 uses per day",
+ "trialLead": "Join our LINE group and ask for an access code, then enter it in <strong class='text-white font-medium'>DNA SONG AI</strong> to start writing lyrics and building prompt packages for SUNO right away.",
+ "chip1": "10 uses / day",
+ "chip1s": "Free for every trial code",
+ "chip2": "Via LINE",
+ "chip2s": "Scan the QR code to contact us",
+ "trialBtn": "Join LINE to request a code",
+ "trialOpen": "I have a code — open the app",
+ "qrTitle": "Scan with LINE to request a code",
+ "qrSub": "Or tap the button on the left on your phone",
+ "copyLine": "Copy LINE link",
+ "tStep1": "Scan the QR code with LINE (or tap the button below on your phone)",
+ "tStep2": "Join the group and ask for a trial access code",
+ "tStep3": "Enter the code in the app and start creating — 10 free uses per day",
+ "k1": "SUNO Studio Demo",
+ "k2": "Songwriting Features",
+ "k3": "How It Works with SUNO",
+ "k4": "Get the App",
+ "k5": "Open the App",
+ "k6": "01. Lyric & Prompt Studio Demo",
+ "k7": "02. Why Pair It with SUNO",
+ "k8": "03. Exporting Lyrics to SUNO",
+ "k9": "05. Download & Install the App",
+ "k10": "Enter DNA SONG AI",
+ "k11": "COMPANION APP FOR SUNO AI • LYRIC & PROMPT WRITING SYSTEM",
+ "k12": "Decode Your Music DNA<br>\n<span class='bg-gradient-to-r from-emerald-300 via-teal-200 to-violet-400 bg-clip-text text-transparent'>Write Lyrics & Prompts for SUNO AI</span>",
+ "k13": "<strong class='text-zinc-200 font-medium'>DNA SONG AI</strong> is the companion app built to solve the pain points of making music in <strong class='text-emerald-300 font-medium'>SUNO</strong>. It writes Thai and English lyrics that sit naturally on the beat, lays out Meta-Tags <code class='text-xs px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-mono'>[Intro]</code> <code class='text-xs px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-mono'>[Verse]</code> <code class='text-xs px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 font-mono'>[Chorus]</code> and Style / Exclude prompts you can copy straight into SUNO to create studio-grade songs right away.",
+ "k14": "Launch DNA SONG AI",
+ "k15": "Try the Lyric & Prompt Demo",
+ "k16": "Ready for SUNO Custom Mode",
+ "k17": "Lyrics fitted precisely to the beat",
+ "k18": "Full vocal & music direction tags",
+ "k19": "Package ready to paste into SUNO AI",
+ "k20": "Free trial: 10 uses per day",
+ "k21": "Open the app now",
+ "k22": "Lyric & Prompt Studio for SUNO",
+ "k23": "Pick a genre below to see the 3 outputs <span class='text-zinc-200 font-medium'>DNA SONG AI</span> prepares for you, ready to copy into the <strong class='text-emerald-400 font-medium'>Custom Mode of SUNO</strong> page right away.",
+ "k24": "Choose the song style to create:",
+ "k25": "80s Synth-Pop / Retro Pop",
+ "k26": "Nu Metal / Heavy Rock",
+ "k27": "Neo-Soul / Smooth Deep Soul",
+ "k28": "Thai Funk Disco / Funk Disco",
+ "k29": "*Removes unwanted noise and instruments so SUNO sings clearly and the mix stays clean",
+ "k30": "Copy all lyrics",
+ "k31": "Phrasing fitted to the beat, with no quotation marks to disturb the vocal",
+ "k32": "Send to SUNO / Open the app",
+ "k33": "Why Use DNA SONG AI<br>Alongside SUNO?",
+ "k34": "Typing prompts into SUNO the usual way often gives off-key vocals, abrupt endings or music that misses the mark. Our companion app acts as your personal <strong class='text-zinc-200 font-medium'>Co-Producer</strong>, getting every structure right before you press Generate.",
+ "k35": "A lyric writer that understands SUNO’s rhythm (Rhythmic Lyric Architect)",
+ "k36": "Designs rhymes and line breaks to fit the beat precisely, and inserts Meta-Tags that direct the vocal emotion in each section, such as <code class='text-emerald-300 text-xs font-mono'>[Verse]</code>, <code class='text-emerald-300 text-xs font-mono'>[Pre-Chorus]</code>, <code class='text-emerald-300 text-xs font-mono'>[Hook]</code> and backing vocals <code class='text-violet-300 text-xs font-mono'>(Harmony)</code>, reducing rushed vocals and skipped words in SUNO.",
+ "k37": "No marks to disturb the vocal",
+ "k38": "Extract Genre DNA (Track DNA Extractor)",
+ "k39": "Analyzes sound structure, core instruments, BPM and mix atmosphere, turning them into in-depth English keywords that SUNO understands and can render as realistic music.",
+ "k40": "Exact Character Control (Auto-Clamp Limit)",
+ "k41": "SUNO’s Style of Music box has a character limit. The system filters and arranges the most important commands to stay within the quota of SUNO V3.5 / V4 / V4.5 automatically, so nothing gets cut mid-word.",
+ "k42": "Ready-Made Recipes & Smart Exclude Tags",
+ "k43": "Prevents cracked vocals, cluttered sound and off-genre instruments by automatically building an <code class='text-rose-300 text-xs font-mono'>Exclude Styles</code> set that matches your genre.",
+ "k44": "Try the ready-made recipes in the app",
+ "k45": "Save SUNO credits<br>Get the right song first time",
+ "k46": "Use It with SUNO in 3 Easy Steps",
+ "k47": "Save credits on every Generate in SUNO by getting your lyrics and sound codes 100% ready in DNA SONG AI.",
+ "k48": "Choose genre and topic",
+ "k49": "Open <strong class='text-zinc-200 font-medium'>DNA SONG AI</strong>, pick a genre and mood, and enter the idea for the Thai or English lyrics you want.",
+ "k50": "Get ready-made lyrics & prompts",
+ "k51": "The system writes lyrics split into sections with Meta-Tags <code class='text-xs text-emerald-300 font-mono'>[Verse]</code> <code class='text-xs text-emerald-300 font-mono'>[Chorus]</code>, plus a complete Style and Exclude prompt set.",
+ "k52": "Paste into SUNO Custom Mode",
+ "k53": "Copy and paste into the Lyrics and Style of Music fields of <strong class='text-zinc-200 font-medium'>SUNO AI</strong>, then press Create to get a master-quality track right away.",
+ "k54": "Level Up Your SUNO Songs<br>with the AI Songwriter’s Companion App",
+ "k55": "Open and install <strong class='text-white font-medium'>DNA SONG AI</strong> right now. Works on phone, tablet and computer, and helps you write lyrics and build SUNO-ready prompt packages — free to try today.",
+ "k56": "Download & Launch DNA SONG AI",
+ "k57": "Direct link:",
+ "k58": "Copy link",
+ "k59": "Supports iOS & Android (PWA)",
+ "k60": "Works alongside SUNO on PC / Mac",
+ "k61": "Supports SUNO V3.5 / V4 / V4.5",
+ "k62": "Companion app for writing lyrics and building prompts for SUNO AI",
+ "k63": "Features",
+ "k64": "Open the app ↗"
+};
+            var TOAST = {"style": ["คัดลอก Style of Music พร้อมวางใน SUNO แล้ว", "Style of Music copied — ready to paste into SUNO"], "exclude": ["คัดลอก Exclude Styles เรียบร้อยแล้ว", "Exclude Styles copied"], "lyrics": ["คัดลอกเนื้อเพลงพร้อม Meta-Tags สำหรับ SUNO แล้ว", "Lyrics with Meta-Tags copied for SUNO"], "url": ["คัดลอกลิงก์แอพ DNA SONG AI แล้ว", "DNA SONG AI app link copied"], "line": ["คัดลอกลิงก์ LINE แล้ว นำไปเปิดในแอป LINE ได้เลย", "LINE link copied — open it in the LINE app"], "fail": ["ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดคัดลอกด้วยตนเอง", "Could not copy automatically — please copy manually"]};
+            var TITLE = ["DNA SONG AI — แอพเสริมช่วยเขียนเนื้อเพลงและสร้างพร้อมสำหรับ SUNO AI", "DNA SONG AI — Companion app for writing lyrics & building prompts for SUNO AI"];
+            var lang = 'th';
+            window.LINE_URL = LINE_URL;
+            window.tt = function (k) { var t = TOAST[k]; return t ? t[lang === 'en' ? 1 : 0] : ''; };
+
+            function store(v) { try { if (v) localStorage.setItem('dna-lang', v); else return localStorage.getItem('dna-lang'); } catch (e) {} return null; }
+
+            function apply(next) {
+                lang = next === 'en' ? 'en' : 'th';
+                document.documentElement.lang = lang;
+                document.title = TITLE[lang === 'en' ? 1 : 0];
+                document.querySelectorAll('[data-i18n]').forEach(function (el) {
+                    if (el._th === undefined) el._th = el.innerHTML;
+                    var k = el.getAttribute('data-i18n');
+                    el.innerHTML = (lang === 'en' && EN[k]) ? EN[k] : el._th;
+                });
+                document.querySelectorAll('.lang-btn').forEach(function (b) {
+                    b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+                });
+            }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                var saved = store();
+                var start = saved || ((navigator.language || 'th').toLowerCase().indexOf('th') === 0 ? 'th' : 'en');
+                apply(start);
+                document.querySelectorAll('.lang-btn').forEach(function (b) {
+                    b.addEventListener('click', function () {
+                        var v = b.getAttribute('data-lang');
+                        apply(v);
+                        store(v);
+                    });
+                });
+            });
+        })();
+    </script>
+
+    <!-- ===================================================================== -->
+    <!-- INTERACTIVE LOGIC & GPU-ACCELERATED ANIMATIONS                        -->
+    <!-- ===================================================================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Generate Equalizer Bars for Hero & Interactive Synthesizer
+            function renderVisualizerBars(containerId, count, colorScheme = 'mixed') {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
+
+                for (let i = 0; i < count; i++) {
+                    const bar = document.createElement('div');
+                    const heightPercent = Math.floor(25 + Math.sin(i * 0.55) * 35 + ((i * 19) % 40));
+                    const delay = (i * 0.08).toFixed(2);
+                    const duration = (0.9 + (i % 5) * 0.18).toFixed(2);
+
+                    let gradientClass = 'from-emerald-500/40 via-emerald-400 to-teal-200';
+                    if (colorScheme === 'mixed' && i % 3 === 0) {
+                        gradientClass = 'from-violet-500/40 via-violet-400 to-fuchsia-200';
+                    }
+
+                    bar.className = `eq-bar flex-1 rounded-full bg-gradient-to-t ${gradientClass}`;
+                    bar.style.height = `${Math.min(100, Math.max(20, heightPercent))}%`;
+                    bar.style.animationDelay = `${delay}s`;
+                    bar.style.animationDuration = `${duration}s`;
+                    container.appendChild(bar);
+                }
+            }
+
+            renderVisualizerBars('heroVisualizerBars', 28, 'mixed');
+
+            // 2. Fluid Island Full-Screen Menu Toggle
+            const menuToggleBtn = document.getElementById('menuToggleBtn');
+            const fullScreenMenu = document.getElementById('fullScreenMenu');
+            const menuLinks = document.querySelectorAll('.menu-link-item');
+            let isMenuOpen = false;
+
+            function toggleMenu(forceState) {
+                isMenuOpen = typeof forceState === 'boolean' ? forceState : !isMenuOpen;
+                menuToggleBtn.setAttribute('aria-expanded', isMenuOpen);
+                
+                if (isMenuOpen) {
+                    menuToggleBtn.classList.add('menu-open');
+                    fullScreenMenu.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    menuToggleBtn.classList.remove('menu-open');
+                    fullScreenMenu.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            }
+
+            menuToggleBtn.addEventListener('click', () => toggleMenu());
+            menuLinks.forEach(link => {
+                link.addEventListener('click', () => toggleMenu(false));
+            });
+
+            // 3. IntersectionObserver for Smooth Scroll Reveals
+            const revealElements = document.querySelectorAll('.reveal-up');
+            const revealObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.12,
+                rootMargin: '0px 0px -40px 0px'
+            });
+
+            revealElements.forEach(el => revealObserver.observe(el));
+
+            // 4. Interactive SUNO Companion Studio Data & Switching
+            const dnaPresets = {
+                synthpop: {
+                    codeId: 'DNA-ID: #SYN-80S-TH',
+                    stylePrompt: '80s Thai Synth-Pop, Warm Juno Analog Synth Pad, Punchy Electronic Drums, Retro Bassline, Dreamy Modern T-Pop Vocal, Shimmering Reverb, 116 BPM',
+                    excludePrompt: 'no acoustic guitar, no heavy distortion, no muddy bass, no off-key autotune, no live crowd noise',
+                    lyricBlueprint: `[Intro - Lush Analog Synth Arpeggio]\n\n[Verse 1 - Soft Intimate Thai Vocal]\nค่ำคืนนี้มีเพียงแสงไฟที่ยังเดินไปพร้อมกัน\nเสียงหัวใจเต้นตามจังหวะของวันวานที่คุ้นเคย\n(Fading echoes in the neon light)\n\n[Chorus - Soaring Emotional Hook, Wide Stereo]\nปลดปล่อยเสียงในใจ ให้ทำนองพาเราล่องลอยไป\nในจักรวาลแห่งเสียงเพลงที่ไม่มีวันจางหาย\n(Ooh, fly away tonight)`
+                },
+                numetal: {
+                    codeId: 'DNA-ID: #NMT-909-HV',
+                    stylePrompt: 'Modern Nu Metal, Heavy Down-tuned 7-String Guitar Riffs, Turntable Scratches, Slamming Drums, Aggressive Rhythmic Rap Verse, Soaring Melodic Chorus, 142 BPM',
+                    excludePrompt: 'no acoustic pop, no soft ballad, no jazz chords, no auto-tune crooning, no thin mix',
+                    lyricBlueprint: `[Intro - Distorted Sub-Bass & Turntable Scratch]\n\n[Verse 1 - Fast Aggressive Rhythmic Rap]\nภายใต้แรงกดดันที่ถาโถมเข้ามาไม่หยุดยั้ง\nทุกบาดแผลคือพลังที่ผลักดันให้ก้าวเดินต่อไป\n(Break the chains, stand up tall)\n\n[Chorus - Anthemic Screaming & Melodic Hook]\nฉีกทุกกฎเกณฑ์ที่ขวางทาง ปลดปล่อยตัวตนออกมาให้สุดเสียง\nไม่มีอะไรจะหยุดยั้งไฟในใจดวงนี้ได้อีกต่อไป!`
+                },
+                neosoul: {
+                    codeId: 'DNA-ID: #NEO-402-GR',
+                    stylePrompt: 'Neo Thai Soul, Smooth Contemporary R&B, Warm Rhodes Electric Piano, Jazzy Extended Chords, Laid-back Pocket Groove, Silky Thai Vocal with Falsetto, 88 BPM',
+                    excludePrompt: 'no heavy metal, no fast edm, no harsh distortion, no robotic vocal, no aggressive drums',
+                    lyricBlueprint: `[Intro - Warm Rhodes Chords & Vinyl Texture]\n\n[Verse 1 - Laid-back Smooth Soul Vocal]\nแค่เพียงสายตาที่มองมา ในเวลาที่ฝนโปรยปราย\nโลกทั้งใบก็ดูเหมือนจะหมุนช้าลงในพริบตา\n(Softly falling like the rain)\n\n[Chorus - Lush Vocal Harmonies & Falsetto Runs]\nทุกวินาทีที่มีเธออยู่ตรงนี้ คือท่วงทำนองที่งดงามที่สุด\nอบอุ่นหัวใจยิ่งกว่าบทเพลงไหนที่เคยได้ฟัง\n(Stay right here with me)`
+                },
+                thaifunk: {
+                    codeId: 'DNA-ID: #FNK-770-DS',
+                    stylePrompt: 'Thai Funk Disco, Groovy Slap Bassline, Wah-Wah Rhythm Guitar, Crisp Four-on-the-Floor Disco Drums, Brass Section Hits, Energetic Soulful Vocal, 122 BPM',
+                    excludePrompt: 'no sad ballad, no dark ambient, no heavy metal guitar, no slow tempo, no muffled drums',
+                    lyricBlueprint: `[Intro - Groovy Slap Bass & Brass Section Hit]\n\n[Verse 1 - Upbeat Rhythmic Thai Vocal]\nขยับจังหวะหัวใจให้ตรงกับเสียงเบสที่กำลังเดิน\nทิ้งเรื่องวุ่นวายไว้ข้างหลัง แล้วออกมาเต้นไปด้วยกัน\n(Get on the floor, feel the groove)\n\n[Chorus - Catchy Disco Hook & Group Harmony]\nค่ำคืนนี้ฟลอร์จะลุกเป็นไฟด้วยจังหวะดิสโก้ของเรา\nหมุนตัวไปตามแสงไฟ ปล่อยความสุขให้ล้นหัวใจ\n(Dance all night under the disco ball)`
+                }
+            };
+
+            const genreButtons = document.querySelectorAll('.genre-btn');
+            const synthCodeId = document.getElementById('synthCodeId');
+            const styleCharCounter = document.getElementById('styleCharCounter');
+            const synthStylePrompt = document.getElementById('synthStylePrompt');
+            const synthExcludePrompt = document.getElementById('synthExcludePrompt');
+            const synthLyricBlueprint = document.getElementById('synthLyricBlueprint');
+
+            function updateCharCounter(text) {
+                if (styleCharCounter) {
+                    styleCharCounter.textContent = `${text.length} / 200 chars`;
+                }
+            }
+
+            // Initialize char counter on load
+            if (synthStylePrompt) {
+                updateCharCounter(synthStylePrompt.textContent.trim());
+            }
+
+            genreButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const key = btn.getAttribute('data-genre');
+                    const data = dnaPresets[key];
+                    if (!data) return;
+
+                    // Update Active Button Styling
+                    genreButtons.forEach(b => {
+                        b.className = 'genre-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-white/[0.04] hover:bg-white/[0.09] text-zinc-300 border border-white/10';
+                    });
+                    btn.className = 'genre-btn active px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-300 bg-emerald-400 text-zinc-950 shadow-[0_0_20px_rgba(16,185,129,0.3)]';
+
+                    // Update Synchronized SUNO Output Modules
+                    synthCodeId.textContent = data.codeId;
+                    synthStylePrompt.textContent = data.stylePrompt;
+                    synthExcludePrompt.textContent = data.excludePrompt;
+                    synthLyricBlueprint.textContent = data.lyricBlueprint;
+                    updateCharCounter(data.stylePrompt);
+                });
+            });
+
+            // 5. Clipboard Copy Helper (Safe execCommand fallback for iFrames)
+            const toastNotification = document.getElementById('toastNotification');
+            const toastMessage = document.getElementById('toastMessage');
+            let toastTimeout;
+
+            function showToast(message) {
+                toastMessage.textContent = message;
+                toastNotification.classList.add('show');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toastNotification.classList.remove('show');
+                }, 3000);
+            }
+
+            function copyTextToClipboard(text, successMsg) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-9999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg);
+                } catch (err) {
+                    showToast(tt('fail'));
+                }
+                document.body.removeChild(textArea);
+            }
+
+            const copyStyleBtn = document.getElementById('copyStyleBtn');
+            if (copyStyleBtn) {
+                copyStyleBtn.addEventListener('click', () => {
+                    copyTextToClipboard(synthStylePrompt.textContent.trim(), tt('style'));
+                });
+            }
+
+            const copyExcludeBtn = document.getElementById('copyExcludeBtn');
+            if (copyExcludeBtn) {
+                copyExcludeBtn.addEventListener('click', () => {
+                    copyTextToClipboard(synthExcludePrompt.textContent.trim(), tt('exclude'));
+                });
+            }
+
+            const copyLyricBtn = document.getElementById('copyLyricBtn');
+            if (copyLyricBtn) {
+                copyLyricBtn.addEventListener('click', () => {
+                    copyTextToClipboard(synthLyricBlueprint.textContent.trim(), tt('lyrics'));
+                });
+            }
+
+            const copyLineBtn = document.getElementById('copyLineBtn');
+            if (copyLineBtn) {
+                copyLineBtn.addEventListener('click', () => {
+                    copyTextToClipboard(LINE_URL, tt('line'));
+                });
+            }
+
+            const copyUrlBtn = document.getElementById('copyUrlBtn');
+            if (copyUrlBtn) {
+                copyUrlBtn.addEventListener('click', () => {
+                    copyTextToClipboard('https://ran-cham-prom-suno.vercel.app', tt('url'));
+                });
+            }
+        });
+    </script>
+</body>
+</html>
